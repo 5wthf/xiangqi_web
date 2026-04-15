@@ -1,102 +1,99 @@
-ï»¿# ä¸­å›½è±¡æ£‹äººæœºå¯¹æˆ˜ï¼ˆçº¯ç½‘é¡µé¡¹ç›®ï¼‰
+## Overview / ÏîÄ¿¼ò½é
 
-è¿™æ˜¯ä¸€ä¸ªå®Œå…¨åŸºäº `HTML + CSS + JavaScript` çš„ä¸­å›½è±¡æ£‹äººæœºå¯¹æˆ˜å°æ¸¸æˆã€‚é¡¹ç›®å·²ç»æ•´ç†ä¸ºçº¯å‰ç«¯é™æ€ç½‘é¡µï¼Œä¸å†ä¾èµ–æœ¬åœ° Python ç¯å¢ƒã€è™šæ‹Ÿç¯å¢ƒæˆ–æ¡Œé¢è„šæœ¬ã€‚
+This is a pure front-end Chinese chess game built with `HTML + CSS + JavaScript`. It runs entirely in the browser and does not depend on Python, Node.js, or any local backend.
 
-## åŠŸèƒ½
+ÕâÊÇÒ»¸ö´¿Ç°¶ËµÄÖĞ¹úÏóÆåÈË»ú¶ÔÕ½Ğ¡ÓÎÏ·£¬Ê¹ÓÃ `HTML + CSS + JavaScript` ¹¹½¨£¬ÍêÈ«ÔÚä¯ÀÀÆ÷ÖĞÔËĞĞ£¬²»ÒÀÀµ Python¡¢Node.js »òÈÎºÎ±¾µØºó¶Ë¡£
 
-- äººæœºå¯¹æˆ˜ï¼šç©å®¶æ‰§çº¢ï¼Œç”µè„‘æ‰§é»‘
-- è±¡æ£‹åŸºç¡€è§„åˆ™æ ¡éªŒ
-  - è½¦ã€é©¬ã€ç‚®ã€å…µã€ç›¸ã€å£«ã€å°†/å¸…
-  - è¹©é©¬è…¿ã€å¡è±¡çœ¼ã€ç‚®æ¶åƒå­
-  - å°†å¸…ç…§é¢é™åˆ¶
-  - ç¦æ­¢é€å°†
-- AI éš¾åº¦åˆ†çº§
-  - ç®€å•ï¼šæµ…å±‚æœç´¢ï¼Œéšæœºæ€§æ›´é«˜ï¼Œå®¹æ˜“å‡ºé”™
-  - æ™®é€šï¼šä¸­å±‚æœç´¢ï¼Œå…¼é¡¾é€Ÿåº¦å’Œæ£‹åŠ›
-  - å›°éš¾ï¼šæ›´æ·±æœç´¢ï¼Œéšæœºæ€§ä½ï¼Œæ˜æ˜¾æ›´å¼º
-- ç”µè„‘èµ°å­æç¤º
-  - æ€è€ƒåœé¡¿
-  - è½å­å‰é¢„è§ˆé«˜äº®
-  - è½å­åè½¨è¿¹é«˜äº®
-- åˆ·æ–°ç»­å±€
-  - ä½¿ç”¨æµè§ˆå™¨ `localStorage` è‡ªåŠ¨ä¿å­˜å¯¹å±€
-  - åˆ·æ–°é¡µé¢åç»§ç»­ä¸Šä¸€æ¬¡å¯¹å±€
-- æ‰§å­åˆ‡æ¢
-  - å¯é€‰æ‹©çº¢æ–¹æˆ–é»‘æ–¹
-  - é»‘æ–¹æ¨¡å¼ä¸‹ç”µè„‘å…ˆæ‰‹
-- å¼€å±€æ§åˆ¶
-  - éœ€è¦ç‚¹å‡»â€œå¼€å§‹å¯¹å±€â€åæ­£å¼å¼€å±€
-- æ‚”æ£‹
-  - æ”¯æŒå›é€€æœ€è¿‘ä¸€æ­¥
-  - æ‚”æ£‹åä¼šè‡ªåŠ¨ç»­æ¥è½®åˆ°çš„ä¸€æ–¹
+## Features / ¹¦ÄÜ
 
-## é¡¹ç›®æ–‡ä»¶
+- Human vs AI play / ÈË»ú¶ÔÕ½
+- Rule validation for all standard Xiangqi pieces / ÍêÕû»ù´¡¹æÔòĞ£Ñé
+- Check, checkmate, and draw display / ½«¾ü¡¢½«ËÀ¡¢ºÍÆåÏÔÊ¾
+- Difficulty levels with different AI behavior / ÈıµµÄÑ¶È AI
+- Move preview and turn hints for the computer / µçÄÔ×ß×ÓÔ¤ÀÀÓëÌáÊ¾
+- Red/black side selection / ¿ÉÇĞ»»ºì·½»òºÚ·½
+- Start-game button / Ö§³Ö¡°¿ªÊ¼¶Ô¾Ö¡±
+- Undo / Ö§³Ö»ÚÆå
+- Auto save and resume after refresh / ä¯ÀÀÆ÷×Ô¶¯´æµµ£¬Ë¢ĞÂºó¿ÉĞø¾Ö
+
+## Visual Style / ÃÀÊõ·ç¸ñ
+
+- Warm parchment-like board / Å¯É«ĞûÖ½¸ĞÆåÅÌ
+- Gold-brown grid lines / ½ğ×ØÉ«ÏßÌõ
+- Circular pieces with large Chinese characters / Ô²ĞÎÆå×ÓÓë´óºÅºº×Ö
+- Blue selection frame / À¶É«Ñ¡ÖĞ¿ò
+- Green and orange move hints / ÂÌÉ«Óë³ÈÉ«×ß×ÓÌáÊ¾
+- Clear status, check, and result banners / ¶ÀÁ¢×´Ì¬Ìõ¡¢½«¾üÌáÊ¾¡¢½á¹ûÌáÊ¾
+
+## Rules / ¹æÔòËµÃ÷
+
+- Supports rook, horse, cannon, pawn, elephant, advisor, and general / Ö§³Ö³µ¡¢Âí¡¢ÅÚ¡¢±ø¡¢Ïà¡¢Ê¿¡¢½«/Ë§
+- Includes horse-leg blocking, elephant-eye blocking, cannon capture rules, and flying-general restriction / °üº¬õ¿ÂíÍÈ¡¢ÈûÏóÑÛ¡¢ÅÚ¼Ü³Ô×Ó¡¢½«Ë§ÕÕÃæµÈ¹æÔò
+- Prevents illegal self-check moves / ½ûÖ¹ËÍ½«
+
+## Difficulty / ÄÑ¶ÈËµÃ÷
+
+- Easy: shallower search, more randomness, weaker play / ¼òµ¥£ºËÑË÷¸üÇ³£¬Ëæ»úĞÔ¸ü¸ß£¬¸üÈİÒ×Ê§Îó
+- Normal: balanced search and speed / ÆÕÍ¨£ºÆ½ºâËÙ¶ÈÓëÆåÁ¦
+- Hard: deeper search, less randomness, stronger play / À§ÄÑ£ºËÑË÷¸üÉî£¬Ëæ»úĞÔ¸üµÍ£¬ÆåÁ¦¸üÇ¿
+
+## Undo / »ÚÆåÂß¼­
+
+- Undo uses snapshot history / »ÚÆåÊ¹ÓÃ¡°¿ìÕÕÀúÊ·Õ»¡±
+- A full snapshot is saved before each real move / Ã¿´ÎÕæÊµÂä×ÓÇ°¶¼»á±£´æÍêÕû¾ÖÃæ
+- Undo restores the previous snapshot directly / »ÚÆåÖ»¸ºÔğ»Ö¸´ÉÏÒ»·İ¿ìÕÕ
+- If it becomes the computer's turn after undo, the AI resumes automatically / Èô»ÚÆåºóÂÖµ½µçÄÔ£¬»á×Ô¶¯¼ÌĞø×ß×Ó
+
+## Save & Resume / ´æµµÓëĞø¾Ö
+
+- Game state is stored in `localStorage` / ¶Ô¾Ö×´Ì¬»á±£´æÔÚä¯ÀÀÆ÷ `localStorage`
+- Refreshing the page will restore the current match / Ë¢ĞÂÒ³Ãæºó¿É¼ÌĞøµ±Ç°¶Ô¾Ö
+- Restarting clears the saved state / µã»÷¡°ÖØĞÂ¿ªÊ¼¡±»áÇå³ı´æµµ
+
+Storage key / »º´æ¼üÃû: `xiangqi_local_save_v2`
+
+## Project Structure / ÏîÄ¿½á¹¹
 
 ```text
 .
-â”œâ”€ index.html   # é¡µé¢ç»“æ„
-â”œâ”€ style.css    # é¡µé¢æ ·å¼
-â”œâ”€ app-core.js  # æ£‹ç›˜ã€è§„åˆ™ã€AIã€éš¾åº¦é…ç½®
-â”œâ”€ app-render.js # ç”»å¸ƒæ¸²æŸ“
-â”œâ”€ app-game.js   # é¡µé¢äº¤äº’ã€å­˜æ¡£ã€å¯¹å±€æ§åˆ¶
-â”œâ”€ app.js       # å…¼å®¹è¯´æ˜æ–‡ä»¶
-â””â”€ README.md
+©À©¤ index.html      # Page structure / Ò³Ãæ½á¹¹
+©À©¤ style.css       # UI styling / Ò³ÃæÑùÊ½
+©À©¤ app-core.js     # Rules, AI, difficulty config / ¹æÔò¡¢AI¡¢ÄÑ¶ÈÅäÖÃ
+©À©¤ app-render.js   # Canvas rendering / »­²¼äÖÈ¾
+©À©¤ app-game.js     # Game flow, undo, storage / ¶Ô¾Ö¿ØÖÆ¡¢»ÚÆå¡¢´æµµ
+©À©¤ app.js          # Compatibility stub / ¼æÈİÕ¼Î»ÎÄ¼ş
+©¸©¤ README.md
 ```
 
-## è¿è¡Œæ–¹å¼
+## Run Locally / ±¾µØÔËĞĞ
 
-### æ–¹å¼ 1ï¼šç›´æ¥æ‰“å¼€
+1. Open `index.html` directly in a browser. / Ö±½ÓÓÃä¯ÀÀÆ÷´ò¿ª `index.html`
+2. Or serve the folder with any static file server. / »òÊ¹ÓÃÈÎÒâ¾²Ì¬·şÎñÆ÷ÍĞ¹Ü¸ÃÄ¿Â¼
 
-åŒå‡» `index.html` å³å¯åœ¨æµè§ˆå™¨é‡Œæ‰“å¼€ã€‚
-
-### æ–¹å¼ 2ï¼šä½¿ç”¨ä»»æ„é™æ€æœåŠ¡å™¨
-
-å¦‚æœä½ å¸Œæœ›ç”¨æœ¬åœ° HTTP æ–¹å¼è®¿é—®ï¼Œå¯ä»¥ä½¿ç”¨ä»»ä½•é™æ€æ–‡ä»¶æœåŠ¡å™¨ï¼Œä¸ä¾èµ–é¡¹ç›®è‡ªå¸¦è„šæœ¬ã€‚æ¯”å¦‚ï¼š
-
+Examples / Ê¾Àı:
 - VS Code Live Server
 - `http-server`
-- å…¶ä»–ä»»æ„é™æ€æ‰˜ç®¡å·¥å…·
+- GitHub Pages
 
-## æ“ä½œè¯´æ˜
+## Controls / ²Ù×÷·½Ê½
 
-- å…ˆç‚¹å‡»ä¸€ä¸ªçº¢æ–¹æ£‹å­ï¼Œå†ç‚¹å‡»ç›®æ ‡è½ç‚¹
-- å…ˆé€‰æ‹©æ‰§å­é¢œè‰²ï¼Œå†ç‚¹å‡»â€œå¼€å§‹å¯¹å±€â€
-- å·¦ä¸Šè§’å¯åˆ‡æ¢éš¾åº¦
-- ç‚¹å‡»â€œé‡æ–°å¼€å§‹â€ä¼šæ¸…é™¤æœ¬åœ°ç¼“å­˜å¹¶é‡å¼€
-- ç‚¹å‡»â€œæ‚”æ£‹â€å¯å›é€€æœ€è¿‘ä¸€æ­¥æ£‹
+- Click one of your pieces, then click a target square / ÏÈµã»÷×Ô¼ºµÄÆå×Ó£¬ÔÙµã»÷Ä¿±êÎ»ÖÃ
+- Choose a side before starting / ÏÈÑ¡ÔñÖ´×ÓÑÕÉ«
+- Click `Start Game` to begin / µã»÷ `¿ªÊ¼¶Ô¾Ö` ºóÕıÊ½¿ª¾Ö
+- Click `Undo` to revert one move / µã»÷ `»ÚÆå` ¿É»ØÍËÒ»²½
+- Click `Restart` to clear the saved match / µã»÷ `ÖØĞÂ¿ªÊ¼` ¿ÉÇå¿Õµ±Ç°´æµµ²¢ÖØ¿ª
 
-## éš¾åº¦è¯´æ˜
+## Tech Stack / ¼¼ÊõÕ»
 
-éš¾åº¦ç°åœ¨ä¸æ˜¯å•çº¯çš„æœç´¢æ·±åº¦ï¼Œè€Œæ˜¯ç”±ä¸€ç»„é…ç½®å…±åŒå†³å®šï¼š
+- HTML
+- CSS
+- Vanilla JavaScript
+- Canvas 2D
+- localStorage
 
-- ç®€å•ï¼šæµ…å±‚æœç´¢ï¼Œå€™é€‰æ­¥æ›´å°‘ï¼Œéšæœºæ€§æ›´é«˜
-- æ™®é€šï¼šä¸­å±‚æœç´¢ï¼Œå€™é€‰æ­¥å’Œéšæœºæ€§éƒ½å±…ä¸­
-- å›°éš¾ï¼šæ›´æ·±æœç´¢ï¼Œå‡ ä¹æ— éšæœºæ€§ï¼Œå€™é€‰æ­¥æ›´å¤š
+## Future Ideas / ºóĞø¿ÉÀ©Õ¹
 
-é¡µé¢ä¸­çš„éš¾åº¦è¯´æ˜ä¼šæ˜¾ç¤ºå½“å‰æ¡£ä½å¯¹åº”çš„æœç´¢æ·±åº¦ã€å€™é€‰æ­¥æ•°å’Œéšæœºåº¦ã€‚
-
-## ç¼“å­˜è¯´æ˜
-
-é¡¹ç›®ä¼šæŠŠæ£‹å±€çŠ¶æ€ä¿å­˜åœ¨æµè§ˆå™¨çš„ `localStorage` ä¸­ï¼Œåˆ·æ–°é¡µé¢ä¸ä¼šé‡å¼€ã€‚
-
-ç¼“å­˜é”®åï¼š
-
-```text
-xiangqi_local_save_v1
-```
-
-å¦‚æœä½ æƒ³æ‰‹åŠ¨æ¸…é™¤ç¼“å­˜ï¼Œå¯ä»¥åœ¨æµè§ˆå™¨å¼€å‘è€…å·¥å…·é‡Œåˆ é™¤è¯¥é”®ï¼Œæˆ–è€…ç‚¹å‡»é¡µé¢ä¸Šçš„â€œé‡æ–°å¼€å§‹â€ã€‚
-
-## æŠ€æœ¯å®ç°
-
-- æ£‹ç›˜ç»˜åˆ¶ï¼š`Canvas 2D`
-- èµ°å­ç”Ÿæˆï¼šæŒ‰æ£‹ç§ç”Ÿæˆåˆæ³•å€™é€‰æ­¥ï¼Œå†è¿‡æ»¤è¿è§„èµ°æ³•
-- å­˜æ¡£ï¼š`localStorage`
-
-## å¯ç»§ç»­æ‰©å±•
-
-- æ‚”æ£‹
-- èµ°å­åŠ¨ç”»
-- åƒå­éŸ³æ•ˆ
-- æ›´å¼ºçš„è¯„ä¼°å‡½æ•°
-- å¼€å±€åº“
+- Smooth move animation / ×ß×Ó¶¯»­
+- Sound effects / ³Ô×ÓÒôĞ§
+- Stronger evaluation / ¸üÇ¿µÄ¾ÖÃæÆÀ¹À
+- Opening book / ¿ª¾Ö¿â
