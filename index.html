@@ -1,0 +1,50 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>中国象棋人机对战</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <h1>中国象棋人机对战</h1>
+    <div class="toolbar">
+      <label for="side">执子</label>
+      <select id="side">
+        <option value="r" selected>红方</option>
+        <option value="b">黑方</option>
+      </select>
+      <label for="difficulty">难度</label>
+      <select id="difficulty">
+        <option value="1">简单</option>
+        <option value="2" selected>普通</option>
+        <option value="3">困难</option>
+      </select>
+      <button id="undoBtn" type="button">悔棋</button>
+      <button id="startBtn" type="button">开始对局</button>
+      <button id="restartBtn" type="button">重新开始</button>
+      <span id="status">你执红先行</span>
+    </div>
+
+    <div id="resultBanner" class="result-banner" hidden></div>
+    <div id="checkBanner" class="check-banner" hidden></div>
+
+    <section class="difficulty-card" aria-label="难度说明">
+      <h2>难度说明</h2>
+      <p id="difficultyDesc" class="difficulty-current"></p>
+      <ul>
+        <li>简单：搜索深度 1（只看下一步），响应最快。</li>
+        <li>普通：搜索深度 2（看 1 回合攻防），平衡速度和强度。</li>
+        <li>困难：搜索深度 3（看更深变化），更强但思考更久。</li>
+      </ul>
+    </section>
+
+    <canvas id="board" width="640" height="704"></canvas>
+    <p class="tips">操作：先点自己的棋子，再点落点。</p>
+  </main>
+  <script src="./app-core.js"></script>
+  <script src="./app-render.js"></script>
+  <script src="./app-game.js"></script>
+</body>
+</html>
