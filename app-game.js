@@ -12,7 +12,10 @@
   const restartBtn = document.getElementById('restartBtn');
   const difficultyEl = document.getElementById('difficulty');
   const difficultyDescEl = document.getElementById('difficultyDesc');
+  const difficultyListEl = document.getElementById('difficultyList');
 
+  const READY_STATUS = '已就绪，点击开始对局';
+  const STORAGE_KEY = 'xiangqi_local_save_v2';
   const state = {
     board: CORE.makeInitialBoard(),
     selected: null,
@@ -20,17 +23,12 @@
     humanColor: 'r',
     gameStarted: false,
     gameOver: false,
-    aiBusy: false,
     aiPreviewMove: null,
     aiLastMove: null,
-    checkWarning: '',
-    statusText: '已就绪，点击开始对局',
+    statusText: READY_STATUS,
     history: [],
   };
-
-  let aiTimer1 = null;
-  let aiTimer2 = null;
-  const STORAGE_KEY = 'xiangqi_local_save_v2';
+  let computerTimer = null;
 
   function setStatus(text) {
     state.statusText = text;
@@ -38,31 +36,28 @@
   }
 
   function setResultBanner(text, kind = '') {
-    if (!text) {
-      resultBannerEl.hidden = true;
-      resultBannerEl.textContent = '';
-      resultBannerEl.className = 'result-banner';
-      return;
-    }
-    resultBannerEl.hidden = false;
+    resultBannerEl.hidden = !text;
     resultBannerEl.textContent = text;
-    resultBannerEl.className = `result-banner ${kind}`.trim();
+    resultBannerEl.className = kind ? `result-banner ${kind}` : 'result-banner';
   }
 
   function setCheckBanner(text) {
-    state.checkWarning = text;
-    if (!text) {
-      checkBannerEl.hidden = true;
-      checkBannerEl.textContent = '';
-      return;
-    }
-    checkBannerEl.hidden = false;
+    checkBannerEl.hidden = !text;
     checkBannerEl.textContent = text;
   }
 
   function refreshDifficultyDesc() {
-    const cfg = CORE.getDifficultyConfig(difficultyEl.value || '2');
-    difficultyDescEl.textContent = `${CORE.DIFFICULTY_NOTE[difficultyEl.value || '2']} 搜索深度 ${cfg.depth}，候选步数 ${cfg.beam}，随机度 ${Math.round(cfg.randomness * 100)}%。`;
+    const key = difficultyEl.value || '2';
+    const cfg = CORE.getDifficultyConfig(key);
+    difficultyDescEl.textContent = `${CORE.DIFFICULTY_NOTE[key]} 搜索深度 ${cfg.depth}，候选步数 ${cfg.beam}，随机度 ${Math.round(cfg.randomness * 100)}%。`;
+  }
+
+  function renderDifficultyList() {
+    for (const cfg of Object.values(CORE.DIFFICULTY_CONFIG)) {
+      const item = document.createElement('li');
+      item.textContent = `${cfg.label}：搜索深度 ${cfg.depth}，最多搜索 ${cfg.beam} 个候选着法。`;
+      difficultyListEl.appendChild(item);
+    }
   }
 
   function makeSnapshot() {
@@ -72,41 +67,6 @@
       gameOver: state.gameOver,
       aiLastMove: CORE.cloneMove(state.aiLastMove),
     };
-  }
-
-  function restoreSnapshot(snapshot) {
-    state.board = CORE.cloneBoard(snapshot.board);
-    state.turn = snapshot.turn;
-    state.gameOver = snapshot.gameOver;
-    state.aiLastMove = CORE.cloneMove(snapshot.aiLastMove);
-    state.selected = null;
-    state.aiPreviewMove = null;
-    state.aiBusy = false;
-    const computerColor = CORE.getComputerColor(state.humanColor);
-    setCheckBanner(!state.gameOver && CORE.isInCheck(state.board, state.turn)
-      ? (state.turn === state.humanColor ? '你被将军了' : '电脑被将军了')
-      : '');
-    if (state.gameOver) {
-      updateGameOverBanner();
-    } else {
-      setResultBanner('');
-      if (state.turn === state.humanColor) {
-        setStatus('轮到你走');
-      } else {
-        setStatus('轮到电脑走');
-      }
-    }
-    saveState();
-    render();
-    maybeStartComputerTurn();
-  }
-
-  function resetHistory() {
-    state.history = [makeSnapshot()];
-  }
-
-  function pushHistory() {
-    state.history.push(makeSnapshot());
   }
 
   function saveState() {
@@ -124,218 +84,191 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_) {
-      // ignore
+      // Keep the game playable when storage is unavailable.
     }
+  }
+
+  function isValidSavedMove(move) {
+    if (move == null) return true;
+    return Array.isArray(move) && move.length === 2 && move.every((square) => (
+      Array.isArray(square) && square.length === 2 &&
+      Number.isInteger(square[0]) && square[0] >= 0 && square[0] < CORE.BOARD_ROWS &&
+      Number.isInteger(square[1]) && square[1] >= 0 && square[1] < CORE.BOARD_COLS
+    ));
+  }
+
+  function isValidSnapshot(snapshot) {
+    return snapshot && CORE.isValidBoard(snapshot.board) &&
+      (snapshot.turn === 'r' || snapshot.turn === 'b') && isValidSavedMove(snapshot.aiLastMove);
+  }
+
+  function samePosition(first, second) {
+    return first.turn === second.turn && first.board.every((row, r) => (
+      row.every((piece, c) => piece === second.board[r][c])
+    ));
   }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return false;
+      if (!raw) return;
       const data = JSON.parse(raw);
-      if (!data || !CORE.isValidBoard(data.board)) return false;
+      if (!isValidSnapshot(data) || typeof data.gameStarted !== 'boolean') return;
+      const history = data.history == null ? [] : data.history;
+      if (!Array.isArray(history) || !history.every(isValidSnapshot)) return;
 
+      // Keep the oldest snapshot as a baseline. Legacy undo could leave
+      // the current position at the end of the history as well.
+      while (history.length > 1 && samePosition(history[history.length - 1], data)) {
+        history.pop();
+      }
+
+      const difficulty = data.difficulty;
+      const validDifficulty = (typeof difficulty === 'string' || typeof difficulty === 'number') &&
+        Object.prototype.hasOwnProperty.call(CORE.DIFFICULTY_CONFIG, difficulty);
       state.humanColor = data.humanColor === 'b' ? 'b' : 'r';
       sideEl.value = state.humanColor;
-      state.gameStarted = Boolean(data.gameStarted);
-      state.gameOver = Boolean(data.gameOver);
-      state.turn = data.turn === 'b' ? 'b' : 'r';
+      if (validDifficulty) difficultyEl.value = String(difficulty);
+      // An old timer could leave pieces moved in a save marked as unstarted.
+      if (!data.gameStarted) return;
+      state.gameStarted = true;
+      state.board = data.board;
+      state.turn = data.turn;
       state.aiLastMove = CORE.cloneMove(data.aiLastMove);
-      state.board = CORE.cloneBoard(data.board);
-      state.selected = null;
-      state.aiPreviewMove = null;
-      state.aiBusy = false;
-      state.history = Array.isArray(data.history) && data.history.length
-        ? data.history.map((snap) => ({
-          board: CORE.cloneBoard(snap.board),
-          turn: snap.turn === 'b' ? 'b' : 'r',
-          gameOver: Boolean(snap.gameOver),
-          aiLastMove: CORE.cloneMove(snap.aiLastMove),
-        }))
-        : [makeSnapshot()];
-      if (data.difficulty && ['1', '2', '3'].includes(String(data.difficulty))) {
-        difficultyEl.value = String(data.difficulty);
-      }
-      refreshDifficultyDesc();
-      state.statusText = typeof data.status === 'string' && data.status.trim()
-        ? data.status
-        : (state.gameOver ? '对局已结束' : (state.turn === state.humanColor ? '轮到你走' : '轮到电脑走'));
-      statusEl.textContent = state.statusText;
-      setCheckBanner(!state.gameOver && CORE.isInCheck(state.board, state.turn)
-        ? (state.turn === state.humanColor ? '你被将军了' : '电脑被将军了')
-        : '');
-      if (state.gameOver) updateGameOverBanner();
-      else setResultBanner('');
-      return true;
+      state.history = history;
     } catch (_) {
-      return false;
+      // Malformed or unavailable storage leaves the initial game intact.
     }
   }
 
-  function updateGameOverBanner() {
-    const sideToMove = state.turn;
-    if (CORE.isInCheck(state.board, sideToMove)) {
-      const winner = sideToMove === state.humanColor ? '电脑' : '你';
-      setStatus(`将死，${winner}获胜`);
-      setResultBanner(winner === '你' ? '你获胜' : '电脑获胜', winner === '你' ? 'win' : 'loss');
-    } else {
-      setStatus('和棋（无子可走）');
-      setResultBanner('和棋', 'check');
+  function updateGameStatus() {
+    const result = state.gameStarted ? CORE.getGameResult(state.board, state.turn) : null;
+    state.gameOver = Boolean(result);
+    if (result) {
+      const playerWon = result.winner === state.humanColor;
+      const winner = playerWon ? '你' : '电脑';
+      const reason = result.reason === 'checkmate' ? '将死' : '困毙';
+      setCheckBanner('');
+      setStatus(`${reason}，${winner}获胜`);
+      setResultBanner(`${winner}获胜`, playerWon ? 'win' : 'loss');
+      return;
     }
+
+    setResultBanner('');
+    if (!state.gameStarted) {
+      setCheckBanner('');
+      setStatus(READY_STATUS);
+      return;
+    }
+
+    const humanTurn = state.turn === state.humanColor;
+    const inCheck = CORE.isInCheck(state.board, state.turn);
+    const checkedSide = humanTurn ? '你' : '电脑';
+    setCheckBanner(inCheck ? `${checkedSide}被将军了` : '');
+    setStatus(humanTurn ? (inCheck ? '将军！轮到你' : '轮到你走') : '轮到电脑走');
   }
 
-  function endIfNoMoves(sideToMove) {
-    const legal = CORE.generateLegalMoves(state.board, sideToMove);
-    if (legal.length > 0) return false;
-    state.gameOver = true;
-    state.aiBusy = false;
+  function cancelComputerTurn() {
+    if (computerTimer !== null) window.clearTimeout(computerTimer);
+    computerTimer = null;
     state.aiPreviewMove = null;
-    updateGameOverBanner();
-    saveState();
-    render();
-    return true;
   }
 
-  function clearAiTimers() {
-    if (aiTimer1) window.clearTimeout(aiTimer1);
-    if (aiTimer2) window.clearTimeout(aiTimer2);
-    aiTimer1 = null;
-    aiTimer2 = null;
+  function isComputerTurn() {
+    return state.gameStarted && !state.gameOver && state.turn !== state.humanColor;
   }
 
-  function render() {
-    state.selected = state.selected;
-    RENDER.drawGame(canvas, state);
+  function scheduleComputerStep(step, delay) {
+    computerTimer = window.setTimeout(() => {
+      computerTimer = null;
+      if (isComputerTurn()) step();
+    }, delay);
   }
 
   function maybeStartComputerTurn() {
-    if (!state.gameStarted || state.gameOver || state.aiBusy) return;
-    const computerColor = CORE.getComputerColor(state.humanColor);
-    if (state.turn !== computerColor) return;
-    window.setTimeout(aiMove, 150);
+    if (isComputerTurn() && computerTimer === null) {
+      scheduleComputerStep(startComputerTurn, 150);
+    }
   }
 
-  function aiMove() {
-    const computerColor = CORE.getComputerColor(state.humanColor);
-    if (state.gameOver || state.turn !== computerColor || state.aiBusy) return;
-    const config = CORE.getDifficultyConfig(difficultyEl.value || '2');
-
-    state.aiBusy = true;
-    state.aiPreviewMove = null;
-    state.checkWarning = '';
-    setCheckBanner('');
-    setResultBanner('');
+  function startComputerTurn() {
     setStatus('电脑思考中...');
+    scheduleComputerStep(previewComputerMove, 450);
+  }
+
+  function previewComputerMove() {
+    const move = CORE.chooseComputerMove(state.board, state.turn, difficultyEl.value);
+    if (!move) {
+      updateGameStatus();
+      saveAndRender();
+      return;
+    }
+
+    state.aiPreviewMove = move;
+    const fromText = `${move[0][1] + 1}路${move[0][0] + 1}线`;
+    const toText = `${move[1][1] + 1}路${move[1][0] + 1}线`;
+    setStatus(`电脑准备走子：${fromText} -> ${toText}`);
+    RENDER.drawGame(canvas, state);
+    scheduleComputerStep(() => commitMove(move), 900);
+  }
+
+  function saveAndRender() {
     saveState();
-    render();
+    RENDER.drawGame(canvas, state);
+  }
 
-    aiTimer1 = window.setTimeout(() => {
-      const move = CORE.chooseComputerMove(state.board, computerColor, difficultyEl.value || '2');
-      if (!move) {
-        state.aiBusy = false;
-        endIfNoMoves(computerColor);
-        return;
-      }
-
-      state.aiPreviewMove = move;
-      const fromText = `${move[0][1] + 1}路${move[0][0] + 1}线`;
-      const toText = `${move[1][1] + 1}路${move[1][0] + 1}线`;
-      setStatus(`电脑准备走子：${fromText} -> ${toText}`);
-      saveState();
-      render();
-
-      aiTimer2 = window.setTimeout(() => {
-        state.aiPreviewMove = null;
-        pushHistory();
-        state.board = CORE.applyMove(state.board, move);
-        state.aiLastMove = CORE.cloneMove(move);
-        state.turn = state.humanColor;
-        state.aiBusy = false;
-        state.checkWarning = CORE.isInCheck(state.board, state.humanColor)
-          ? '你被将军了'
-          : '';
-        setCheckBanner(state.checkWarning);
-
-        if (endIfNoMoves(state.humanColor)) return;
-
-        setStatus(state.checkWarning ? '将军！轮到你' : '轮到你走');
-        saveState();
-        render();
-      }, 900);
-    }, 450);
+  function commitMove(move) {
+    state.history.push(makeSnapshot());
+    state.board = CORE.applyMove(state.board, move);
+    state.aiLastMove = state.turn === state.humanColor ? null : CORE.cloneMove(move);
+    state.aiPreviewMove = null;
+    state.selected = null;
+    state.turn = CORE.getComputerColor(state.turn);
+    updateGameStatus();
+    saveAndRender();
+    maybeStartComputerTurn();
   }
 
   function startGame() {
-    if (state.gameStarted) {
-      setStatus('对局已经开始');
-      maybeStartComputerTurn();
-      return;
-    }
+    if (state.gameStarted) return;
     state.gameStarted = true;
-    if (state.history.length === 0) resetHistory();
-    saveState();
     setStatus(state.humanColor === 'r' ? '对局开始，你先走' : '对局开始，电脑先手');
-    render();
+    saveAndRender();
     maybeStartComputerTurn();
   }
 
   function restartGame() {
-    clearAiTimers();
+    cancelComputerTurn();
     state.board = CORE.makeInitialBoard();
     state.selected = null;
     state.turn = 'r';
-    state.gameOver = false;
-    state.aiBusy = false;
-    state.aiPreviewMove = null;
-    state.aiLastMove = null;
-    state.checkWarning = '';
     state.gameStarted = false;
+    state.gameOver = false;
+    state.aiLastMove = null;
     state.history = [makeSnapshot()];
-    setCheckBanner('');
-    setResultBanner('');
-    setStatus('已就绪，点击开始对局');
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (_) {
-      // ignore
-    }
-    saveState();
-    render();
+    updateGameStatus();
+    saveAndRender();
   }
 
   function undoMove() {
-    if (state.aiBusy) {
-      clearAiTimers();
-      state.aiBusy = false;
-    }
     if (state.history.length <= 1) {
       setStatus('没有可悔的棋步');
       return;
     }
-    state.history.pop();
-    const snapshot = state.history[state.history.length - 1];
-    restoreSnapshot(snapshot);
-  }
 
-  function humanMove(move) {
-    pushHistory();
-    state.gameStarted = true;
-    state.board = CORE.applyMove(state.board, move);
-    state.aiLastMove = null;
-    state.turn = CORE.getComputerColor(state.humanColor);
-    state.checkWarning = '';
-    setCheckBanner('');
-    setResultBanner('');
-    saveState();
-    render();
-
-    if (endIfNoMoves(state.turn)) return;
-    setStatus('电脑思考中...');
+    cancelComputerTurn();
+    const snapshot = state.history.pop();
+    state.board = snapshot.board;
+    state.turn = snapshot.turn;
+    state.aiLastMove = CORE.cloneMove(snapshot.aiLastMove);
+    state.selected = null;
+    updateGameStatus();
+    saveAndRender();
     maybeStartComputerTurn();
   }
 
   function onCanvasClick(evt) {
-    if (state.gameOver || state.turn !== state.humanColor || state.aiBusy) return;
+    if (!state.gameStarted || state.gameOver || state.turn !== state.humanColor) return;
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
@@ -350,7 +283,7 @@
       if (piece && piece[0] === state.humanColor) {
         state.selected = [r, c];
         setStatus('请选择落点');
-        render();
+        RENDER.drawGame(canvas, state);
       }
       return;
     }
@@ -358,25 +291,19 @@
     const [sr, sc] = state.selected;
     if (piece && piece[0] === state.humanColor) {
       state.selected = [r, c];
-      render();
+      RENDER.drawGame(canvas, state);
       return;
     }
 
     const move = [[sr, sc], [r, c]];
     const legal = CORE.generateLegalMoves(state.board, state.humanColor);
-    const ok = legal.some((m) => CORE.sameMove(m, move));
-    if (!ok) {
+    if (!legal.some((m) => CORE.sameMove(m, move))) {
       setStatus('不合法走法，请重试');
-      render();
+      RENDER.drawGame(canvas, state);
       return;
     }
 
-    state.selected = null;
-    humanMove(move);
-  }
-
-  function refreshDifficultyDescSafe() {
-    refreshDifficultyDesc();
+    commitMove(move);
   }
 
   function sideChanged() {
@@ -385,15 +312,12 @@
   }
 
   function init() {
-    refreshDifficultyDescSafe();
-    if (!loadState()) {
-      state.history = [makeSnapshot()];
-      setStatus('已就绪，点击开始对局');
-      setResultBanner('');
-      setCheckBanner('');
-      saveState();
-    }
-    render();
+    loadState();
+    refreshDifficultyDesc();
+    renderDifficultyList();
+    updateGameStatus();
+    if (state.history.length === 0) state.history = [makeSnapshot()];
+    saveAndRender();
     maybeStartComputerTurn();
   }
 
@@ -402,8 +326,10 @@
   startBtn.addEventListener('click', startGame);
   restartBtn.addEventListener('click', restartGame);
   difficultyEl.addEventListener('change', () => {
-    refreshDifficultyDescSafe();
-    if (!state.gameOver) setStatus('难度已更新，继续对局');
+    refreshDifficultyDesc();
+    if (state.gameStarted && !state.gameOver && state.turn === state.humanColor) {
+      setStatus('难度已更新，继续对局');
+    }
     saveState();
   });
   sideEl.addEventListener('change', sideChanged);

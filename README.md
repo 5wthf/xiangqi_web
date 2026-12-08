@@ -1,89 +1,95 @@
-## Overview / ÏîÄ¿¼ò½é
+## Overview / é¡¹ç›®ç®€ä»‹
 
 This is a pure front-end Chinese chess game built with `HTML + CSS + JavaScript`. It runs entirely in the browser and does not depend on Python, Node.js, or any local backend.
 
-ÕâÊÇÒ»¸ö´¿Ç°¶ËµÄÖĞ¹úÏóÆåÈË»ú¶ÔÕ½Ğ¡ÓÎÏ·£¬Ê¹ÓÃ `HTML + CSS + JavaScript` ¹¹½¨£¬ÍêÈ«ÔÚä¯ÀÀÆ÷ÖĞÔËĞĞ£¬²»ÒÀÀµ Python¡¢Node.js »òÈÎºÎ±¾µØºó¶Ë¡£
+è¿™æ˜¯ä¸€ä¸ªçº¯å‰ç«¯çš„ä¸­å›½è±¡æ£‹äººæœºå¯¹æˆ˜å°æ¸¸æˆï¼Œä½¿ç”¨ `HTML + CSS + JavaScript` æ„å»ºï¼Œå®Œå…¨åœ¨æµè§ˆå™¨ä¸­è¿è¡Œï¼Œä¸ä¾èµ– Pythonã€Node.js æˆ–ä»»ä½•æœ¬åœ°åç«¯ã€‚
 
-## Features / ¹¦ÄÜ
+## Features / åŠŸèƒ½
 
-- Human vs AI play / ÈË»ú¶ÔÕ½
-- Rule validation for all standard Xiangqi pieces / ÍêÕû»ù´¡¹æÔòĞ£Ñé
-- Check, checkmate, and draw display / ½«¾ü¡¢½«ËÀ¡¢ºÍÆåÏÔÊ¾
-- Difficulty levels with different AI behavior / ÈıµµÄÑ¶È AI
-- Move preview and turn hints for the computer / µçÄÔ×ß×ÓÔ¤ÀÀÓëÌáÊ¾
-- Red/black side selection / ¿ÉÇĞ»»ºì·½»òºÚ·½
-- Start-game button / Ö§³Ö¡°¿ªÊ¼¶Ô¾Ö¡±
-- Undo / Ö§³Ö»ÚÆå
-- Auto save and resume after refresh / ä¯ÀÀÆ÷×Ô¶¯´æµµ£¬Ë¢ĞÂºó¿ÉĞø¾Ö
+- Human vs AI play / äººæœºå¯¹æˆ˜
+- Rule validation for all standard Xiangqi pieces / å®Œæ•´åŸºç¡€è§„åˆ™æ ¡éªŒ
+- Check, checkmate, and stalemate display / å°†å†›ã€å°†æ­»ã€å›°æ¯™æ˜¾ç¤º
+- Difficulty levels with different AI behavior / ä¸‰æ¡£éš¾åº¦ AI
+- Move preview and turn hints for the computer / ç”µè„‘èµ°å­é¢„è§ˆä¸æç¤º
+- Red/black side selection / å¯åˆ‡æ¢çº¢æ–¹æˆ–é»‘æ–¹
+- Start-game button / æ”¯æŒâ€œå¼€å§‹å¯¹å±€â€
+- Undo / æ”¯æŒæ‚”æ£‹
+- Auto save and resume after refresh / æµè§ˆå™¨è‡ªåŠ¨å­˜æ¡£ï¼Œåˆ·æ–°åå¯ç»­å±€
 
-## Visual Style / ÃÀÊõ·ç¸ñ
+## Visual Style / ç¾æœ¯é£æ ¼
 
-- Warm parchment-like board / Å¯É«ĞûÖ½¸ĞÆåÅÌ
-- Gold-brown grid lines / ½ğ×ØÉ«ÏßÌõ
-- Circular pieces with large Chinese characters / Ô²ĞÎÆå×ÓÓë´óºÅºº×Ö
-- Blue selection frame / À¶É«Ñ¡ÖĞ¿ò
-- Green and orange move hints / ÂÌÉ«Óë³ÈÉ«×ß×ÓÌáÊ¾
-- Clear status, check, and result banners / ¶ÀÁ¢×´Ì¬Ìõ¡¢½«¾üÌáÊ¾¡¢½á¹ûÌáÊ¾
+- Warm parchment-like board / æš–è‰²å®£çº¸æ„Ÿæ£‹ç›˜
+- Gold-brown grid lines / é‡‘æ£•è‰²çº¿æ¡
+- Circular pieces with large Chinese characters / åœ†å½¢æ£‹å­ä¸å¤§å·æ±‰å­—
+- Blue selection frame / è“è‰²é€‰ä¸­æ¡†
+- Green and orange move hints / ç»¿è‰²ä¸æ©™è‰²èµ°å­æç¤º
+- Clear status, check, and result banners / ç‹¬ç«‹çŠ¶æ€æ¡ã€å°†å†›æç¤ºã€ç»“æœæç¤º
 
-## Rules / ¹æÔòËµÃ÷
+## Rules / è§„åˆ™è¯´æ˜
 
-- Supports rook, horse, cannon, pawn, elephant, advisor, and general / Ö§³Ö³µ¡¢Âí¡¢ÅÚ¡¢±ø¡¢Ïà¡¢Ê¿¡¢½«/Ë§
-- Includes horse-leg blocking, elephant-eye blocking, cannon capture rules, and flying-general restriction / °üº¬õ¿ÂíÍÈ¡¢ÈûÏóÑÛ¡¢ÅÚ¼Ü³Ô×Ó¡¢½«Ë§ÕÕÃæµÈ¹æÔò
-- Prevents illegal self-check moves / ½ûÖ¹ËÍ½«
+- Supports rook, horse, cannon, pawn, elephant, advisor, and general / æ”¯æŒè½¦ã€é©¬ã€ç‚®ã€å…µã€ç›¸ã€å£«ã€å°†/å¸…
+- Includes horse-leg blocking, elephant-eye blocking, cannon capture rules, and flying-general restriction / åŒ…å«è¹©é©¬è…¿ã€å¡è±¡çœ¼ã€ç‚®æ¶åƒå­ã€å°†å¸…ç…§é¢ç­‰è§„åˆ™
+- Prevents illegal self-check moves / ç¦æ­¢é€å°†
+- The side to move loses if it has no legal move, whether by checkmate or stalemate / è½®åˆ°èµ°æ£‹çš„ä¸€æ–¹æ— åˆæ³•ç€æ³•æ—¶åˆ¤è´Ÿï¼Œåˆ†åˆ«æ˜¾ç¤ºå°†æ­»æˆ–å›°æ¯™
 
-## Difficulty / ÄÑ¶ÈËµÃ÷
+## Difficulty / éš¾åº¦è¯´æ˜
 
-- Easy: shallower search, more randomness, weaker play / ¼òµ¥£ºËÑË÷¸üÇ³£¬Ëæ»úĞÔ¸ü¸ß£¬¸üÈİÒ×Ê§Îó
-- Normal: balanced search and speed / ÆÕÍ¨£ºÆ½ºâËÙ¶ÈÓëÆåÁ¦
-- Hard: deeper search, less randomness, stronger play / À§ÄÑ£ºËÑË÷¸üÉî£¬Ëæ»úĞÔ¸üµÍ£¬ÆåÁ¦¸üÇ¿
+- Easy: shallower search, more randomness, weaker play / ç®€å•ï¼šæœç´¢æ›´æµ…ï¼Œéšæœºæ€§æ›´é«˜ï¼Œæ›´å®¹æ˜“å¤±è¯¯
+- Normal: balanced search and speed / æ™®é€šï¼šå¹³è¡¡é€Ÿåº¦ä¸æ£‹åŠ›
+- Hard: deeper search, less randomness, stronger play / å›°éš¾ï¼šæœç´¢æ›´æ·±ï¼Œéšæœºæ€§æ›´ä½ï¼Œæ£‹åŠ›æ›´å¼º
 
-## Undo / »ÚÆåÂß¼­
+## Undo / æ‚”æ£‹é€»è¾‘
 
-- Undo uses snapshot history / »ÚÆåÊ¹ÓÃ¡°¿ìÕÕÀúÊ·Õ»¡±
-- A full snapshot is saved before each real move / Ã¿´ÎÕæÊµÂä×ÓÇ°¶¼»á±£´æÍêÕû¾ÖÃæ
-- Undo restores the previous snapshot directly / »ÚÆåÖ»¸ºÔğ»Ö¸´ÉÏÒ»·İ¿ìÕÕ
-- If it becomes the computer's turn after undo, the AI resumes automatically / Èô»ÚÆåºóÂÖµ½µçÄÔ£¬»á×Ô¶¯¼ÌĞø×ß×Ó
+- Undo uses snapshot history / æ‚”æ£‹ä½¿ç”¨â€œå¿«ç…§å†å²æ ˆâ€
+- A full snapshot is saved before each real move / æ¯æ¬¡çœŸå®è½å­å‰éƒ½ä¼šä¿å­˜å®Œæ•´å±€é¢
+- Each undo restores the position immediately before the last completed move / æ¯æ¬¡æ‚”æ£‹æ¢å¤æœ€è¿‘ä¸€æ¬¡å®é™…è½å­å‰çš„å±€é¢
+- If it becomes the computer's turn after undo, the AI resumes automatically / è‹¥æ‚”æ£‹åè½®åˆ°ç”µè„‘ï¼Œä¼šè‡ªåŠ¨ç»§ç»­èµ°å­
 
-## Save & Resume / ´æµµÓëĞø¾Ö
+## Save & Resume / å­˜æ¡£ä¸ç»­å±€
 
-- Game state is stored in `localStorage` / ¶Ô¾Ö×´Ì¬»á±£´æÔÚä¯ÀÀÆ÷ `localStorage`
-- Refreshing the page will restore the current match / Ë¢ĞÂÒ³Ãæºó¿É¼ÌĞøµ±Ç°¶Ô¾Ö
-- Restarting clears the saved state / µã»÷¡°ÖØĞÂ¿ªÊ¼¡±»áÇå³ı´æµµ
+- Game state is stored in `localStorage` / å¯¹å±€çŠ¶æ€ä¼šä¿å­˜åœ¨æµè§ˆå™¨ `localStorage`
+- Refreshing restores the saved position and resumes the current turn / åˆ·æ–°é¡µé¢ä¼šæ¢å¤å±€é¢å¹¶ç»§ç»­å½“å‰å›åˆ
+- An invalid save starts a fresh game / å­˜æ¡£æŸåæ—¶ä¼šå›åˆ°åˆå§‹æ£‹ç›˜
+- Restarting replaces the saved match with a fresh setup / ç‚¹å‡»â€œé‡æ–°å¼€å§‹â€ä¼šå°†å­˜æ¡£é‡ç½®ä¸ºå¾…å¼€å±€çŠ¶æ€
 
-Storage key / »º´æ¼üÃû: `xiangqi_local_save_v2`
+Storage key / ç¼“å­˜é”®å: `xiangqi_local_save_v2`
 
-## Project Structure / ÏîÄ¿½á¹¹
+## Project Structure / é¡¹ç›®ç»“æ„
 
 ```text
 .
-©À©¤ index.html      # Page structure / Ò³Ãæ½á¹¹
-©À©¤ style.css       # UI styling / Ò³ÃæÑùÊ½
-©À©¤ app-core.js     # Rules, AI, difficulty config / ¹æÔò¡¢AI¡¢ÄÑ¶ÈÅäÖÃ
-©À©¤ app-render.js   # Canvas rendering / »­²¼äÖÈ¾
-©À©¤ app-game.js     # Game flow, undo, storage / ¶Ô¾Ö¿ØÖÆ¡¢»ÚÆå¡¢´æµµ
-©À©¤ app.js          # Compatibility stub / ¼æÈİÕ¼Î»ÎÄ¼ş
-©¸©¤ README.md
+â”œâ”€ index.html      # Page structure / é¡µé¢ç»“æ„
+â”œâ”€ style.css       # UI styling / é¡µé¢æ ·å¼
+â”œâ”€ app-core.js     # Rules, AI, difficulty config / è§„åˆ™ã€AIã€éš¾åº¦é…ç½®
+â”œâ”€ app-render.js   # Canvas rendering / ç”»å¸ƒæ¸²æŸ“
+â”œâ”€ app-game.js     # Game flow, undo, storage / å¯¹å±€æ§åˆ¶ã€æ‚”æ£‹ã€å­˜æ¡£
+â”œâ”€ app.js          # Compatibility stub / å…¼å®¹å ä½æ–‡ä»¶
+â””â”€ README.md
 ```
 
-## Run Locally / ±¾µØÔËĞĞ
+## Run Locally / æœ¬åœ°è¿è¡Œ
 
-1. Open `index.html` directly in a browser. / Ö±½ÓÓÃä¯ÀÀÆ÷´ò¿ª `index.html`
-2. Or serve the folder with any static file server. / »òÊ¹ÓÃÈÎÒâ¾²Ì¬·şÎñÆ÷ÍĞ¹Ü¸ÃÄ¿Â¼
+1. Open `index.html` directly in a browser. / ç›´æ¥ç”¨æµè§ˆå™¨æ‰“å¼€ `index.html`
+2. Or serve the folder with any static file server. / æˆ–ä½¿ç”¨ä»»æ„é™æ€æœåŠ¡å™¨æ‰˜ç®¡è¯¥ç›®å½•
 
-Examples / Ê¾Àı:
+Examples / ç¤ºä¾‹:
 - VS Code Live Server
 - `http-server`
 - GitHub Pages
 
-## Controls / ²Ù×÷·½Ê½
+## Controls / æ“ä½œæ–¹å¼
 
-- Click one of your pieces, then click a target square / ÏÈµã»÷×Ô¼ºµÄÆå×Ó£¬ÔÙµã»÷Ä¿±êÎ»ÖÃ
-- Choose a side before starting / ÏÈÑ¡ÔñÖ´×ÓÑÕÉ«
-- Click `Start Game` to begin / µã»÷ `¿ªÊ¼¶Ô¾Ö` ºóÕıÊ½¿ª¾Ö
-- Click `Undo` to revert one move / µã»÷ `»ÚÆå` ¿É»ØÍËÒ»²½
-- Click `Restart` to clear the saved match / µã»÷ `ÖØĞÂ¿ªÊ¼` ¿ÉÇå¿Õµ±Ç°´æµµ²¢ÖØ¿ª
+- Choose a side before starting / å…ˆé€‰æ‹©æ‰§å­é¢œè‰²
+- Click `Start Game` to begin. Red moves first / ç‚¹å‡»ã€Œå¼€å§‹å¯¹å±€ã€åæ–¹å¯èµ°æ£‹ï¼Œçº¢æ–¹å…ˆè¡Œ
+- Click one of your pieces, then click a target square / å…ˆç‚¹å‡»è‡ªå·±çš„æ£‹å­ï¼Œå†ç‚¹å‡»ç›®æ ‡ä½ç½®
+- Click `Undo` to revert one completed move / ç‚¹å‡»ã€Œæ‚”æ£‹ã€å¯å›é€€ä¸€ä¸ªå·²å®Œæˆçš„æ£‹æ­¥
+- Click `Restart` to reset the board, then click `Start Game` for the new match / ç‚¹å‡»ã€Œé‡æ–°å¼€å§‹ã€é‡ç½®æ£‹ç›˜ï¼Œå†ç‚¹ã€Œå¼€å§‹å¯¹å±€ã€å¼€æ–°å±€
 
-## Tech Stack / ¼¼ÊõÕ»
+## Tests / æµ‹è¯•
+
+Run the regression tests with `node --test` from the project directory. / åœ¨é¡¹ç›®ç›®å½•è¿è¡Œ `node --test` æ‰§è¡Œå›å½’æµ‹è¯•ã€‚
+
+## Tech Stack / æŠ€æœ¯æ ˆ
 
 - HTML
 - CSS
@@ -91,9 +97,9 @@ Examples / Ê¾Àı:
 - Canvas 2D
 - localStorage
 
-## Future Ideas / ºóĞø¿ÉÀ©Õ¹
+## Future Ideas / åç»­å¯æ‰©å±•
 
-- Smooth move animation / ×ß×Ó¶¯»­
-- Sound effects / ³Ô×ÓÒôĞ§
-- Stronger evaluation / ¸üÇ¿µÄ¾ÖÃæÆÀ¹À
-- Opening book / ¿ª¾Ö¿â
+- Smooth move animation / èµ°å­åŠ¨ç”»
+- Sound effects / åƒå­éŸ³æ•ˆ
+- Stronger evaluation / æ›´å¼ºçš„å±€é¢è¯„ä¼°
+- Opening book / å¼€å±€åº“

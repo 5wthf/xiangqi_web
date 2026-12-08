@@ -24,7 +24,7 @@
       <button id="undoBtn" type="button">悔棋</button>
       <button id="startBtn" type="button">开始对局</button>
       <button id="restartBtn" type="button">重新开始</button>
-      <span id="status">你执红先行</span>
+      <span id="status">已就绪，点击开始对局</span>
     </div>
 
     <div id="resultBanner" class="result-banner" hidden></div>
@@ -33,11 +33,7 @@
     <section class="difficulty-card" aria-label="难度说明">
       <h2>难度说明</h2>
       <p id="difficultyDesc" class="difficulty-current"></p>
-      <ul>
-        <li>简单：搜索深度 1（只看下一步），响应最快。</li>
-        <li>普通：搜索深度 2（看 1 回合攻防），平衡速度和强度。</li>
-        <li>困难：搜索深度 3（看更深变化），更强但思考更久。</li>
-      </ul>
+      <ul id="difficultyList"></ul>
     </section>
 
     <canvas id="board" width="640" height="704"></canvas>
