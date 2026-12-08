@@ -61,7 +61,8 @@
     for (const row of board) {
       if (!Array.isArray(row) || row.length !== BOARD_COLS) return false;
       for (const cell of row) {
-        if (cell !== null && typeof cell !== 'string') return false;
+        if (cell === null) continue;
+        if (typeof cell !== 'string' || !Object.prototype.hasOwnProperty.call(PIECE_TEXT, cell)) return false;
       }
     }
     return true;
@@ -261,6 +262,14 @@
     return legal;
   }
 
+  function getGameResult(board, turn, legalMoves = generateLegalMoves(board, turn)) {
+    if (legalMoves.length > 0) return null;
+    return {
+      winner: getComputerColor(turn),
+      reason: isInCheck(board, turn) ? 'checkmate' : 'stalemate',
+    };
+  }
+
   function evaluateBoard(board) {
     let score = 0;
     for (let r = 0; r < BOARD_ROWS; r += 1) {
@@ -305,13 +314,9 @@
 
   function minimax(board, depth, alpha, beta, color, config) {
     const legal = generateLegalMoves(board, color);
-    if (depth === 0 || legal.length === 0) {
-      if (legal.length === 0) {
-        if (isInCheck(board, color)) return { score: color === 'r' ? -99999 : 99999, move: null };
-        return { score: 0, move: null };
-      }
-      return { score: evaluateBoard(board) * config.evalScale, move: null };
-    }
+    const result = getGameResult(board, color, legal);
+    if (result) return { score: result.winner === 'r' ? 99999 : -99999, move: null };
+    if (depth === 0) return { score: evaluateBoard(board) * config.evalScale, move: null };
 
     const ordered = orderMoves(board, color, legal, config);
     const slice = ordered.slice(0, Math.max(1, config.beam));
@@ -366,6 +371,7 @@
     getDifficultyConfig,
     sameMove: (a, b) => a[0][0] === b[0][0] && a[0][1] === b[0][1] && a[1][0] === b[1][0] && a[1][1] === b[1][1],
     generateLegalMoves,
+    getGameResult,
     isInCheck,
     applyMove,
     chooseComputerMove,
